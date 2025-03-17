@@ -1,0 +1,16 @@
+release/filecardwidget.o
+release/filehierarchyview.o
+release/loginwindow.o
+release/main.o
+release/MainWindow.o
+release/searchbar.o
+release/sidebar.o
+release/toolbar.o
+release/qrc_icons.o
+release/moc_MainWindow.o
+release/moc_filecardwidget.o
+release/moc_filehierarchyview.o
+release/moc_loginwindow.o
+release/moc_searchbar.o
+release/moc_sidebar.o
+release/moc_toolbar.o

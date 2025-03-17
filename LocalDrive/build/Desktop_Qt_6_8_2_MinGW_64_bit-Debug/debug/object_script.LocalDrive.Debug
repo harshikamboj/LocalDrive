@@ -1,0 +1,16 @@
+debug/filecardwidget.o
+debug/filehierarchyview.o
+debug/loginwindow.o
+debug/main.o
+debug/MainWindow.o
+debug/searchbar.o
+debug/sidebar.o
+debug/toolbar.o
+debug/qrc_icons.o
+debug/moc_MainWindow.o
+debug/moc_filecardwidget.o
+debug/moc_filehierarchyview.o
+debug/moc_loginwindow.o
+debug/moc_searchbar.o
+debug/moc_sidebar.o
+debug/moc_toolbar.o
