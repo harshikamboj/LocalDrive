@@ -6,7 +6,7 @@
 
 int main () {
     std::string userPasscode = "myPassword";  // User-specific passcode
-    FileEncryptor encryptor(userPasscode);
+    FileEncryptor encryptor(userPasscode);  // Create encryptor
 
     // Test encryption
     std::string inputFile = "test.txt";  // Input text file
