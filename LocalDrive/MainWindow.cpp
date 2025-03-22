@@ -9,16 +9,19 @@
 #include <QDebug>
 #include <QPalette>
 
+/**
+ * @brief MainWindow constructor that sets up all UI components and connects signals.
+ */
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    // White background
+    // Set background to white
     QPalette pal = palette();
     pal.setColor(QPalette::Window, Qt::white);
     setAutoFillBackground(true);
     setPalette(pal);
 
-    // Initialize sample data
+    // Initialize file list with mock data
     allFiles = {
         { "pdf.png",    "ProjectPlan.pdf",   ".pdf",  false, false, QDateTime(QDate(2023,1,10), QTime(0,0)) },
         { "excel.png",  "Financials.xlsx",   ".xlsx", false, false, QDateTime(QDate(2023,2,15), QTime(12,0)) },
@@ -42,27 +45,27 @@ MainWindow::MainWindow(QWidget *parent)
         { "random.png", "CustomFile.xyz",    ".xyz",  false, false, QDateTime(QDate(2023,2,5), QTime(11,0)) }
     };
 
-    // Central widget
+    // Central widget that holds everything
     QWidget *central = new QWidget(this);
     setCentralWidget(central);
     QVBoxLayout *mainLayout = new QVBoxLayout(central);
     mainLayout->setContentsMargins(0,0,0,0);
     mainLayout->setSpacing(0);
 
-    // Top bar: SearchBar & Toolbar
+    // Top bar layout: SearchBar + Toolbar
     QHBoxLayout *topBar = new QHBoxLayout();
     topBar->setContentsMargins(10,10,10,10);
     topBar->setSpacing(10);
 
     SearchBar *searchBar = new SearchBar(this);
-    topBar->addWidget(searchBar, 1);
+    topBar->addWidget(searchBar, 1); // Stretchy
 
     Toolbar *toolbar = new Toolbar(this);
-    topBar->addWidget(toolbar, 0);
+    topBar->addWidget(toolbar, 0);   // Fixed width
 
-    mainLayout->addLayout(topBar, 0);
+    mainLayout->addLayout(topBar, 0); // Add top bar to main layout
 
-    // Main content: Sidebar & FileHierarchyView
+    // Main content area: Sidebar + FileHierarchyView
     QHBoxLayout *contentLayout = new QHBoxLayout();
     contentLayout->setContentsMargins(10,0,10,10);
     contentLayout->setSpacing(10);
@@ -71,35 +74,48 @@ MainWindow::MainWindow(QWidget *parent)
     contentLayout->addWidget(sidebar, 0);
 
     FileHierarchyView *fileView = new FileHierarchyView(this);
-    fileView->setFileData(&allFiles);
+    fileView->setFileData(&allFiles); // Give it access to file list
     contentLayout->addWidget(fileView, 1);
 
-    mainLayout->addLayout(contentLayout, 1);
+    mainLayout->addLayout(contentLayout, 1); // Add main content to layout
 
-    // Connect signals
+    // When a category is clicked in the sidebar, update the file view
     connect(sidebar, &Sidebar::categorySelected, fileView, &FileHierarchyView::setCategory);
+
+    // When sort button is used, pass sort criteria to file view
     connect(toolbar, &Toolbar::sortRequested, [fileView](int criteria){
         SortCriteria sc = static_cast<SortCriteria>(criteria);
         fileView->sort(sc);
     });
+
+    // Rename and delete actions from the toolbar
     connect(toolbar, &Toolbar::renameRequested, fileView, &FileHierarchyView::onRenameRequested);
     connect(toolbar, &Toolbar::deleteRequested, fileView, &FileHierarchyView::onDeleteRequested);
     connect(toolbar, &Toolbar::selectAllToggled, fileView, &FileHierarchyView::onSelectAllToggled);
+
+    // Sync selection info back to toolbar to update button states
     connect(fileView, &FileHierarchyView::selectionInfoChanged, toolbar, &Toolbar::onSelectionInfoChanged);
 
-    // **New**: connect search bar to fileView
-    // We'll do partial substring matching (case-insensitive)
+    // Connect search bar input to file view search filtering
     connect(searchBar, &QLineEdit::textChanged, fileView, &FileHierarchyView::setSearchTerm);
 
+    // Set app title and default size
     setWindowTitle("Local Drive Client");
     resize(1000, 600);
 }
 
+/**
+ * @brief Shows the main window.
+ */
 void MainWindow::showWindow()
 {
     show();
 }
 
+/**
+ * @brief Loads user-specific preferences such as theme or default sort order.
+ * Currently a placeholder.
+ */
 void MainWindow::loadUserPreferences()
 {
     qDebug() << "Loading user preferences...";

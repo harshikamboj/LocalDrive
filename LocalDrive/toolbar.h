@@ -7,45 +7,80 @@ class QPushButton;
 class QMenu;
 class QLabel;
 
+/**
+ * @class Toolbar
+ * @brief A widget that provides file operation tools like rename, delete, sort, upload, and selection toggles.
+ *
+ * This toolbar is responsive to selection changes and emits signals for user-triggered actions.
+ */
 class Toolbar : public QWidget
 {
     Q_OBJECT
 public:
+    /**
+     * @brief Constructs the Toolbar widget.
+     * @param parent Optional parent widget.
+     */
     explicit Toolbar(QWidget *parent = nullptr);
 
 signals:
-    // For rename/delete logic
+    /**
+     * @brief Emitted when the user requests to rename a file.
+     */
     void renameRequested();
+
+    /**
+     * @brief Emitted when the user requests to delete selected files.
+     */
     void deleteRequested();
-    // For sorting
+
+    /**
+     * @brief Emitted when a sort option is chosen from the dropdown menu.
+     * @param sortCriteria An integer representing the sort option.
+     */
     void sortRequested(int sortCriteria);
-    // For "Select All"
+
+    /**
+     * @brief Emitted when "Select All" is toggled.
+     */
     void selectAllToggled();
-    // (optional) For upload
+
+    /**
+     * @brief Emitted when the upload button is clicked.
+     */
     void uploadRequested();
 
 public slots:
-    // Called when the FileHierarchyView changes selection info
+    /**
+     * @brief Updates the UI and internal state when the file selection changes.
+     * @param selectedCount Number of selected files.
+     * @param allSelected True if all visible files are selected.
+     * @param noneSelected True if no files are selected.
+     */
     void onSelectionInfoChanged(int selectedCount, bool allSelected, bool noneSelected);
 
 private slots:
+    /**
+     * @brief Slot triggered when the "Select All" button is clicked.
+     */
     void onSelectAllClicked();
 
 private:
-    QPushButton *renameBtn;
-    QPushButton *deleteBtn;
-    QPushButton *sortBtn;
-    QPushButton *uploadBtn;
+    QPushButton *renameBtn;        ///< Button to rename a file
+    QPushButton *deleteBtn;        ///< Button to delete selected files
+    QPushButton *sortBtn;          ///< Button to open sort menu
+    QPushButton *uploadBtn;        ///< Button to upload a new file
+    QPushButton *selectAllBtn;     ///< Button to toggle all file selections
 
-    // "Select All" button
-    QPushButton *selectAllBtn;
-    // "X selected" label
-    QLabel *selectedCountLabel;
+    QLabel *selectedCountLabel;   ///< Displays the number of selected files
 
-    int currentSelectedCount = 0;
-    bool isAllSelected = false;
-    bool isNoneSelected = true;
+    int currentSelectedCount = 0; ///< Currently selected file count
+    bool isAllSelected = false;   ///< Whether all files are selected
+    bool isNoneSelected = true;   ///< Whether no files are selected
 
+    /**
+     * @brief Updates enabled/disabled states of rename and delete buttons.
+     */
     void updateButtonStates();
 };
 

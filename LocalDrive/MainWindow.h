@@ -7,36 +7,60 @@
 #include <QString>
 #include <QWidget>
 
-// Sorting Criteria
+/**
+ * @enum SortCriteria
+ * @brief Defines possible sorting methods for file display.
+ */
 enum class SortCriteria {
-    NameAsc,
-    NameDesc,
-    DateAsc,
-    DateDesc,
-    TypeAsc,
-    TypeDesc
+    NameAsc,     ///< Sort by name ascending
+    NameDesc,    ///< Sort by name descending
+    DateAsc,     ///< Sort by date modified ascending
+    DateDesc,    ///< Sort by date modified descending
+    TypeAsc,     ///< Sort by file type ascending
+    TypeDesc     ///< Sort by file type descending
 };
 
-// FileData Struct
+/**
+ * @struct FileData
+ * @brief Represents metadata associated with a file in the application.
+ */
 struct FileData {
-    QString iconName;
-    QString fileName;
-    QString extension;
-    bool isFavorite = false;
-    bool isSelected = false;
-    QDateTime dateModified;
+    QString iconName;         ///< Icon used for display (e.g., "pdf.png")
+    QString fileName;         ///< File name shown to user
+    QString extension;        ///< File extension/type
+    bool isFavorite = false;  ///< Whether marked as favorite
+    bool isSelected = false;  ///< Whether currently selected
+    QDateTime dateModified;   ///< Last modified date
 };
 
+/**
+ * @class MainWindow
+ * @brief The main interface window for the Local Drive Client.
+ *
+ * Manages layout and connections between sidebar, toolbar, search bar, and file view components.
+ */
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
+    /**
+     * @brief Constructs the MainWindow and sets up the full application layout.
+     * @param parent Optional parent QWidget.
+     */
     explicit MainWindow(QWidget *parent = nullptr);
+
+    /**
+     * @brief Displays the main application window.
+     */
     void showWindow();
+
+    /**
+     * @brief Placeholder function for loading user preferences (e.g., theme, sort options).
+     */
     void loadUserPreferences();
 
 private:
-    QList<FileData> allFiles;
+    QList<FileData> allFiles; ///< Holds the entire list of files for the session
 };
 
 #endif // MAINWINDOW_H

@@ -1,5 +1,5 @@
 #include "LoginWindow.h"
-#include "ui_LoginWindow.h"  // This must match the generated header from your loginwindow.ui
+#include "ui_LoginWindow.h"
 #include <QMessageBox>
 #include <QStackedWidget>
 #include <QVBoxLayout>
