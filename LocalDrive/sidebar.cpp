@@ -7,6 +7,7 @@
 #include <QPixmap>
 
 /**
+ * @author Harshi Kamboj
  * @brief Constructs the Sidebar widget.
  * Initializes layout and fills with user info and category buttons.
  */

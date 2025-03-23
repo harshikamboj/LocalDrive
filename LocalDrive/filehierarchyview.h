@@ -8,6 +8,7 @@
 class QStackedWidget;
 
 /**
+ * @author Harshi Kamboj
  * @class FileHierarchyView
  * @brief A widget that displays files categorized by type and supports sorting, selection, and search filtering.
  *

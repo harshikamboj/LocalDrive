@@ -7,6 +7,7 @@
 class QLabel;
 
 /**
+ * @author Harshi Kamboj
  * @class Sidebar
  * @brief A vertical panel containing user info and category buttons.
  *

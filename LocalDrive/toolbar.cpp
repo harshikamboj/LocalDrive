@@ -6,6 +6,7 @@
 #include <QLabel>
 
 /**
+ * @author Harshi Kamboj
  * @brief Constructs and initializes the toolbar widget with its buttons and layout.
  */
 Toolbar::Toolbar(QWidget *parent)

@@ -4,6 +4,7 @@
 #include <QLineEdit>
 
 /**
+ * @author Harshi Kamboj
  * @class SearchBar
  * @brief A custom-styled search input field used in the top toolbar.
  *

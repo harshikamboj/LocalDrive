@@ -8,6 +8,7 @@
 #include <QWidget>
 
 /**
+ * @author Harshi Kamboj
  * @enum SortCriteria
  * @brief Defines possible sorting methods for file display.
  */

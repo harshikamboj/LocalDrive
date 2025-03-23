@@ -8,6 +8,7 @@ class QMenu;
 class QLabel;
 
 /**
+ * @author Harshi Kamboj
  * @class Toolbar
  * @brief A widget that provides file operation tools like rename, delete, sort, upload, and selection toggles.
  *

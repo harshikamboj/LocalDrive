@@ -3,6 +3,7 @@
 #include "MainWindow.h"     // Main application window
 
 /**
+ * @author Harshi Kamboj
  * @brief Entry point for the Local Drive Client application.
  *
  * Initializes the Qt application, launches the login window,

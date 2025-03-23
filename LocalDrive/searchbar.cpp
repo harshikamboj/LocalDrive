@@ -1,6 +1,7 @@
 #include "SearchBar.h"
 
 /**
+ * @author Harshi Kamboj
  * @brief Constructor for the SearchBar.
  *
  * Sets placeholder text, enables a clear button, and applies custom styles.

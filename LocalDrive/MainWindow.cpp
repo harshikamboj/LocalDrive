@@ -10,6 +10,7 @@
 #include <QPalette>
 
 /**
+ * @author Harshi Kamboj
  * @brief MainWindow constructor that sets up all UI components and connects signals.
  */
 MainWindow::MainWindow(QWidget *parent)

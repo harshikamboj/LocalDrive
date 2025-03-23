@@ -7,6 +7,7 @@
 class QPushButton;
 
 /**
+ * @author Harshi Kamboj
  * @class FileCardWidget
  * @brief Represents a UI widget card for displaying file metadata such as name, icon, and modified date.
  *

@@ -9,6 +9,7 @@
 #include <algorithm>
 
 /**
+ * @author Harshi Kamboj
  * @brief Constructs and initializes the FileHierarchyView.
  */
 FileHierarchyView::FileHierarchyView(QWidget *parent)

@@ -5,6 +5,7 @@
 #include <QPixmap>
 
 /**
+ * @author Harshi Kamboj
  * @brief Constructs the visual representation of a file card.
  *
  * Initializes layout, styles, and button interactions for favorite and select functionality.
