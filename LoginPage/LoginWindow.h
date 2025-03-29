@@ -1,32 +1,35 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
+#ifndef LOGINWINDOW_H
+#define LOGINWINDOW_H
 
 #include <QMainWindow>
 #include <QStackedWidget>
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class MainWindow; }
+namespace Ui { class LoginWindow; }  // This expects your UI file to generate ui_LoginWindow.h
 QT_END_NAMESPACE
 
 /**
  * @author kevin liu
- * @brief main window class for the app
+ * @brief Loginwindow class for the app
  */
-class MainWindow : public QMainWindow
+class LoginWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
     /**
-     * @brief sets up the main window
+     * @brief sets up the Login Window
      * @param parent optional parent widget
      */
-    MainWindow(QWidget *parent = nullptr);
+    explicit LoginWindow(QWidget *parent = nullptr);
 
     /**
      * @brief cleans up ui stuff
      */
-    ~MainWindow();
+    ~LoginWindow();
+
+signals:
+    void loginSuccessful();
 
 private slots:
     /**
@@ -64,9 +67,25 @@ private slots:
      */
     void on_retrieveButton_clicked();
 
+    /**
+    * @brief signs up user and switches to main window
+    */
+    void on_signupButton_clicked();
+
+    /**
+    * @brief signs up user and switches to main window
+    */
+    void on_signupPageButton_clicked();
+
+    /**
+    * @brief goes back to main page from signup page
+    */
+    void on_backButton_7_clicked();
+
+
 private:
-    Ui::MainWindow *ui; ///< ui stuff
-    QStackedWidget *stackedWidget; ///< widget for managing pages
+    Ui::LoginWindow *ui; ///< ui stuff
+    QStackedWidget *stackedWidget;///< widget for managing pages
 };
 
-#endif // MAINWINDOW_H
+#endif // LOGINWINDOW_H

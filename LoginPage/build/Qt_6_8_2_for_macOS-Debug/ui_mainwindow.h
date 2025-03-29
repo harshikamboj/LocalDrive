@@ -1,5 +1,5 @@
 /********************************************************************************
-** Form generated from reading UI file 'mainwindow.ui'
+** Form generated from reading UI file 'MainWindow.ui'
 **
 ** Created by: Qt User Interface Compiler version 6.8.2
 **
@@ -40,7 +40,9 @@ public:
     QLabel *label_5;
     QLineEdit *usernameLineEdit;
     QLineEdit *passwordLineEdit;
+    QPushButton *signupPageButton;
     QLabel *label_2;
+    QLabel *label_31;
     QWidget *page3;
     QLabel *label_11;
     QPushButton *backButton;
@@ -57,6 +59,17 @@ public:
     QLabel *label_14;
     QLineEdit *NameLineEdit_2;
     QPushButton *retrieveButton;
+    QWidget *page5;
+    QFrame *frame_3;
+    QLineEdit *NameLineEdit_signup;
+    QLabel *label_27;
+    QLineEdit *usernameLineEdit_signup;
+    QLineEdit *passwordLineEdit_signup;
+    QPushButton *signupButton;
+    QPushButton *backButton_7;
+    QLabel *label_28;
+    QLabel *label_29;
+    QLabel *label_30;
     QMenuBar *menubar;
     QStatusBar *statusbar;
 
@@ -76,7 +89,7 @@ public:
         centralwidget->setObjectName("centralwidget");
         stackedWidget = new QStackedWidget(centralwidget);
         stackedWidget->setObjectName("stackedWidget");
-        stackedWidget->setGeometry(QRect(10, 0, 991, 621));
+        stackedWidget->setGeometry(QRect(20, 10, 991, 621));
         page1 = new QWidget();
         page1->setObjectName("page1");
         helpButton = new QPushButton(page1);
@@ -116,7 +129,7 @@ public:
 ""));
         label_6 = new QLabel(page1);
         label_6->setObjectName("label_6");
-        label_6->setGeometry(QRect(360, 90, 361, 51));
+        label_6->setGeometry(QRect(420, 86, 151, 51));
         QFont font1;
         font1.setFamilies({QString::fromUtf8("Impact")});
         font1.setBold(true);
@@ -130,8 +143,7 @@ public:
 "    font-size: 40px;\n"
 "font-family: \"Impact\", sans-serif;\n"
 "    font-weight: bold;\n"
-"}\n"
-""));
+"}"));
         label_3 = new QLabel(page1);
         label_3->setObjectName("label_3");
         label_3->setGeometry(QRect(370, 250, 71, 16));
@@ -220,6 +232,16 @@ public:
 "\n"
 ""));
         passwordLineEdit->setEchoMode(QLineEdit::EchoMode::Password);
+        signupPageButton = new QPushButton(frame);
+        signupPageButton->setObjectName("signupPageButton");
+        signupPageButton->setGeometry(QRect(90, 330, 161, 32));
+        signupPageButton->setStyleSheet(QString::fromUtf8("QPushButton {\n"
+"    background-color: white;\n"
+"    color: #57B9FF;\n"
+"    border-radius: 15px;\n"
+"    font-family: \"Century Gothic\", sans-serif;\n"
+"}\n"
+""));
         label_2 = new QLabel(page1);
         label_2->setObjectName("label_2");
         label_2->setGeometry(QRect(370, 370, 60, 16));
@@ -230,7 +252,22 @@ public:
 " font-family: \"Century Gothic\", sans-serif;\n"
 "}\n"
 ""));
+        label_31 = new QLabel(page1);
+        label_31->setObjectName("label_31");
+        label_31->setGeometry(QRect(420, 90, 151, 51));
+        label_31->setFont(font1);
+        label_31->setStyleSheet(QString::fromUtf8("QLabel {\n"
+"    background-color: none;\n"
+"    color: #57B9FF;;\n"
+"    border: 0px solid gray;\n"
+"    border-radius: 10px;\n"
+"    padding: 5px;\n"
+"    font-size: 40px;\n"
+"font-family: \"Impact\", sans-serif;\n"
+"    font-weight: bold;\n"
+"}"));
         stackedWidget->addWidget(page1);
+        label_31->raise();
         frame->raise();
         helpButton->raise();
         label->raise();
@@ -434,6 +471,130 @@ public:
 "\n"
 ""));
         stackedWidget->addWidget(page4);
+        page5 = new QWidget();
+        page5->setObjectName("page5");
+        frame_3 = new QFrame(page5);
+        frame_3->setObjectName("frame_3");
+        frame_3->setGeometry(QRect(350, 190, 341, 351));
+        frame_3->setStyleSheet(QString::fromUtf8("QFrame {\n"
+"    background-color: white; \n"
+"    border: 0px solid lightgray; \n"
+"    border-radius: 50px; \n"
+"    padding: 10px; \n"
+"}\n"
+""));
+        frame_3->setFrameShape(QFrame::Shape::StyledPanel);
+        frame_3->setFrameShadow(QFrame::Shadow::Raised);
+        NameLineEdit_signup = new QLineEdit(frame_3);
+        NameLineEdit_signup->setObjectName("NameLineEdit_signup");
+        NameLineEdit_signup->setGeometry(QRect(40, 110, 261, 31));
+        NameLineEdit_signup->setStyleSheet(QString::fromUtf8("QLineEdit {\n"
+"background-color: white; \n"
+"color: black; \n"
+"border: 2px solid lightgray;\n"
+"border-radius: 15px; \n"
+"padding: 5px;\n"
+"\n"
+"}\n"
+"\n"
+"\n"
+"\n"
+""));
+        label_27 = new QLabel(frame_3);
+        label_27->setObjectName("label_27");
+        label_27->setGeometry(QRect(110, 20, 151, 51));
+        label_27->setStyleSheet(QString::fromUtf8("QLabel {\n"
+"    background-color: none;\n"
+"    color:  #2D2D2D;\n"
+"    border: 0px solid gray;\n"
+"    border-radius: 10px;\n"
+"    padding: 5px;\n"
+"    font-size: 25px;\n"
+" font-family: \"Century Gothic\", sans-serif;\n"
+" \n"
+"}\n"
+""));
+        usernameLineEdit_signup = new QLineEdit(frame_3);
+        usernameLineEdit_signup->setObjectName("usernameLineEdit_signup");
+        usernameLineEdit_signup->setGeometry(QRect(40, 170, 261, 31));
+        usernameLineEdit_signup->setStyleSheet(QString::fromUtf8("QLineEdit {\n"
+"background-color: white; \n"
+"color: black; \n"
+"border: 2px solid lightgray;\n"
+"border-radius: 15px; \n"
+"padding: 5px;\n"
+"}\n"
+"\n"
+""));
+        passwordLineEdit_signup = new QLineEdit(frame_3);
+        passwordLineEdit_signup->setObjectName("passwordLineEdit_signup");
+        passwordLineEdit_signup->setGeometry(QRect(40, 230, 261, 31));
+        passwordLineEdit_signup->setStyleSheet(QString::fromUtf8("QLineEdit {\n"
+"background-color: white; \n"
+"color: black; \n"
+"border: 2px solid lightgray;\n"
+"border-radius: 15px; \n"
+"padding: 5px;\n"
+"}\n"
+"\n"
+""));
+        passwordLineEdit_signup->setEchoMode(QLineEdit::EchoMode::Password);
+        signupButton = new QPushButton(frame_3);
+        signupButton->setObjectName("signupButton");
+        signupButton->setGeometry(QRect(40, 280, 261, 32));
+        signupButton->setStyleSheet(QString::fromUtf8("QPushButton {\n"
+"    background-color: #57B9FF;\n"
+"    color: white;\n"
+"    border-radius: 15px;\n"
+"    font-family: \"Century Gothic\", sans-serif;\n"
+"}\n"
+""));
+        backButton_7 = new QPushButton(frame_3);
+        backButton_7->setObjectName("backButton_7");
+        backButton_7->setGeometry(QRect(98, 320, 151, 31));
+        backButton_7->setStyleSheet(QString::fromUtf8("QPushButton {\n"
+"    background-color: white;\n"
+"    color: grey;\n"
+"    border-radius: 17px; \n"
+"	font-family: \"Century Gothic\", sans-serif;\n"
+"	font-size: 10px;\n"
+"}\n"
+"\n"
+"\n"
+"\n"
+"\n"
+""));
+        label_28 = new QLabel(page5);
+        label_28->setObjectName("label_28");
+        label_28->setGeometry(QRect(390, 280, 71, 16));
+        label_28->setStyleSheet(QString::fromUtf8("QLabel {\n"
+"    background: transparent;\n"
+"    color: gray;\n"
+"	font-size: 11px;\n"
+" font-family: \"Century Gothic\", sans-serif;\n"
+"}\n"
+""));
+        label_29 = new QLabel(page5);
+        label_29->setObjectName("label_29");
+        label_29->setGeometry(QRect(390, 340, 71, 16));
+        label_29->setStyleSheet(QString::fromUtf8("QLabel {\n"
+"    background: transparent;\n"
+"    color: gray;\n"
+"	font-size: 11px;\n"
+" font-family: \"Century Gothic\", sans-serif;\n"
+"}\n"
+""));
+        label_30 = new QLabel(page5);
+        label_30->setObjectName("label_30");
+        label_30->setGeometry(QRect(390, 400, 50, 10));
+        label_30->setStyleSheet(QString::fromUtf8("QLabel {\n"
+"    background: transparent;\n"
+"    color: gray;\n"
+"	font-size: 11px;\n"
+" font-family: \"Century Gothic\", sans-serif;\n"
+"}\n"
+""));
+        stackedWidget->addWidget(page5);
         MainWindow->setCentralWidget(centralwidget);
         menubar = new QMenuBar(MainWindow);
         menubar->setObjectName("menubar");
@@ -457,11 +618,13 @@ public:
         helpButton->setText(QCoreApplication::translate("MainWindow", "?", nullptr));
         label->setText(QCoreApplication::translate("MainWindow", "Username", nullptr));
         loginButton->setText(QCoreApplication::translate("MainWindow", "Log In", nullptr));
-        label_6->setText(QCoreApplication::translate("MainWindow", "NAS Application", nullptr));
+        label_6->setText(QCoreApplication::translate("MainWindow", "NAS APP", nullptr));
         label_3->setText(QCoreApplication::translate("MainWindow", "Name", nullptr));
         forgotButton->setText(QCoreApplication::translate("MainWindow", "Forgot Password", nullptr));
         label_5->setText(QCoreApplication::translate("MainWindow", "Welcome", nullptr));
+        signupPageButton->setText(QCoreApplication::translate("MainWindow", "Sign Up", nullptr));
         label_2->setText(QCoreApplication::translate("MainWindow", "Password", nullptr));
+        label_31->setText(QCoreApplication::translate("MainWindow", "NAS APP", nullptr));
         label_11->setText(QCoreApplication::translate("MainWindow", "Log in Successful", nullptr));
         backButton->setText(QCoreApplication::translate("MainWindow", "Back to Log In", nullptr));
         label_13->setText(QCoreApplication::translate("MainWindow", "<connect to home page>", nullptr));
@@ -474,6 +637,12 @@ public:
         backButton_3->setText(QCoreApplication::translate("MainWindow", "Back to Log In", nullptr));
         label_14->setText(QCoreApplication::translate("MainWindow", "Enter your username and we will retrieve your password:", nullptr));
         retrieveButton->setText(QCoreApplication::translate("MainWindow", "Retrieve Password", nullptr));
+        label_27->setText(QCoreApplication::translate("MainWindow", "Sign Up", nullptr));
+        signupButton->setText(QCoreApplication::translate("MainWindow", "Sign Up", nullptr));
+        backButton_7->setText(QCoreApplication::translate("MainWindow", "Back to Log In", nullptr));
+        label_28->setText(QCoreApplication::translate("MainWindow", "Name", nullptr));
+        label_29->setText(QCoreApplication::translate("MainWindow", "Username", nullptr));
+        label_30->setText(QCoreApplication::translate("MainWindow", "Password", nullptr));
     } // retranslateUi
 
 };

@@ -8,17 +8,26 @@ CONFIG += c++17
 # In order to do so, uncomment the following line.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
+INCLUDEPATH += $$PWD/Headers
+
 SOURCES += \
-    main.cpp \
-    mainwindow.cpp
+    LoginWindow.cpp \
+    api.cpp \
+    main.cpp
 
 HEADERS += \
-    mainwindow.h
+    ../json.hpp \
+    LoginWindow.h \
+    api.h \
+    httplib.h
 
 FORMS += \
-    mainwindow.ui
+    LoginWindow.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES += \
+    README.md

@@ -17,7 +17,7 @@ CXX           = /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefau
 DEFINES       = -DQT_QML_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB
 CFLAGS        = -pipe -g $(EXPORT_ARCH_ARGS) -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk -mmacosx-version-min=12 -Wall -Wextra $(DEFINES)
 CXXFLAGS      = -pipe -stdlib=libc++ -g -std=gnu++1z $(EXPORT_ARCH_ARGS) -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk -mmacosx-version-min=12 -Wall -Wextra $(DEFINES)
-INCPATH       = -I../../../LoginPage -I. -I../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers -I../../../../Qt/6.8.2/macos/lib/QtGui.framework/Headers -I../../../../Qt/6.8.2/macos/lib/QtCore.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/OpenGL.framework/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/AGL.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/OpenGL.framework/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/AGL.framework/Headers -I../../../../Qt/6.8.2/macos/mkspecs/macx-clang -F/Users/kevinliu/Qt/6.8.2/macos/lib
+INCPATH       = -I../../../LoginPage -I. -I/Users/kevinliu/Desktop/LoginPage/Headers -I../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers -I../../../../Qt/6.8.2/macos/lib/QtGui.framework/Headers -I../../../../Qt/6.8.2/macos/lib/QtCore.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/OpenGL.framework/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/AGL.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/OpenGL.framework/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/System/Library/Frameworks/AGL.framework/Headers -I../../../../Qt/6.8.2/macos/mkspecs/macx-clang -F/Users/kevinliu/Qt/6.8.2/macos/lib
 QMAKE         = /Users/kevinliu/Qt/6.8.2/macos/bin/qmake
 DEL_FILE      = rm -f
 CHK_DIR_EXISTS= test -d
@@ -52,12 +52,15 @@ OBJECTS_DIR   = ./
 
 ####### Files
 
-SOURCES       = ../../main.cpp \
-		../../mainwindow.cpp moc_mainwindow.cpp
-OBJECTS       = main.o \
-		mainwindow.o \
-		moc_mainwindow.o
-DIST          = /Qt/6.8.2/macos/mkspecs/features/spec_pre.prf \
+SOURCES       = ../../LoginWindow.cpp \
+		../../api.cpp \
+		../../main.cpp moc_LoginWindow.cpp
+OBJECTS       = LoginWindow.o \
+		api.o \
+		main.o \
+		moc_LoginWindow.o
+DIST          = ../../README.md \
+		/Qt/6.8.2/macos/mkspecs/features/spec_pre.prf \
 		/Qt/6.8.2/macos/mkspecs/features/device_config.prf \
 		/Qt/6.8.2/macos/mkspecs/common/unix.conf \
 		/Qt/6.8.2/macos/mkspecs/common/mac.conf \
@@ -301,8 +304,12 @@ DIST          = /Qt/6.8.2/macos/mkspecs/features/spec_pre.prf \
 		/Qt/6.8.2/macos/mkspecs/features/exceptions.prf \
 		/Qt/6.8.2/macos/mkspecs/features/yacc.prf \
 		/Qt/6.8.2/macos/mkspecs/features/lex.prf \
-		../../../../LoginPage.pro ../../mainwindow.h ../../main.cpp \
-		../../mainwindow.cpp
+		../../../../LoginPage.pro ../../../json.hpp \
+		../../LoginWindow.h \
+		../../api.h \
+		../../httplib.h ../../LoginWindow.cpp \
+		../../api.cpp \
+		../../main.cpp
 QMAKE_TARGET  = LoginPage
 DESTDIR       = 
 TARGET        = LoginPage.app/Contents/MacOS/LoginPage
@@ -323,7 +330,7 @@ include /Users/kevinliu/Qt/6.8.2/macos/mkspecs/features/mac/sdk.mk
 first: all
 ####### Build rules
 
-LoginPage.app/Contents/MacOS/LoginPage: ui_mainwindow.h $(OBJECTS)  
+LoginPage.app/Contents/MacOS/LoginPage: ui_LoginWindow.h $(OBJECTS)  
 	@test -d LoginPage.app/Contents/MacOS/ || mkdir -p LoginPage.app/Contents/MacOS/
 	$(LINK) $(LFLAGS) -o $(TARGET)  $(OBJECTS) $(OBJCOMP) $(LIBS)
 
@@ -848,9 +855,9 @@ dist: distdir FORCE
 distdir: FORCE
 	@test -d $(DISTDIR) || mkdir -p $(DISTDIR)
 	$(COPY_FILE) --parents $(DIST) $(DISTDIR)/
-	$(COPY_FILE) --parents ../../mainwindow.h $(DISTDIR)/
-	$(COPY_FILE) --parents ../../main.cpp ../../mainwindow.cpp $(DISTDIR)/
-	$(COPY_FILE) --parents ../../mainwindow.ui $(DISTDIR)/
+	$(COPY_FILE) --parents ../../../json.hpp ../../LoginWindow.h ../../api.h ../../httplib.h $(DISTDIR)/
+	$(COPY_FILE) --parents ../../LoginWindow.cpp ../../api.cpp ../../main.cpp $(DISTDIR)/
+	$(COPY_FILE) --parents ../../LoginWindow.ui $(DISTDIR)/
 
 
 clean: compiler_clean 
@@ -879,25 +886,27 @@ benchmark: first
 
 compiler_rcc_make_all:
 compiler_rcc_clean:
-compiler_moc_header_make_all: moc_mainwindow.cpp
+compiler_moc_header_make_all: moc_LoginWindow.cpp
 compiler_moc_header_clean:
-	-$(DEL_FILE) moc_mainwindow.cpp
-moc_mainwindow.cpp: ../../mainwindow.h \
+	-$(DEL_FILE) moc_LoginWindow.cpp
+moc_LoginWindow.cpp: ../../LoginWindow.h \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMainWindow \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmainwindow.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QStackedWidget \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qstackedwidget.h \
 		../../../../Qt/6.8.2/macos/libexec/moc
-	/Users/kevinliu/Qt/6.8.2/macos/libexec/moc $(DEFINES) -D__APPLE__ -D__GNUC__=4 -D__APPLE_CC__ -D__cplusplus=199711L -D__APPLE_CC__=6000 -D__clang__ -D__clang_major__=14 -D__clang_minor__=0 -D__clang_patchlevel__=0 -D__GNUC__=4 -D__GNUC_MINOR__=2 -D__GNUC_PATCHLEVEL__=1 -I/Users/kevinliu/Qt/6.8.2/macos/mkspecs/macx-clang -I/Users/kevinliu/Desktop/LoginPage -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtWidgets.framework/Headers -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtGui.framework/Headers -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtCore.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/usr/include/c++/v1 -I/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/14.0.0/include -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/usr/include -I/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include -F/Users/kevinliu/Qt/6.8.2/macos/lib ../../mainwindow.h -o moc_mainwindow.cpp
+	/Users/kevinliu/Qt/6.8.2/macos/libexec/moc $(DEFINES) -D__APPLE__ -D__GNUC__=4 -D__APPLE_CC__ -D__cplusplus=199711L -D__APPLE_CC__=6000 -D__clang__ -D__clang_major__=14 -D__clang_minor__=0 -D__clang_patchlevel__=0 -D__GNUC__=4 -D__GNUC_MINOR__=2 -D__GNUC_PATCHLEVEL__=1 -I/Users/kevinliu/Qt/6.8.2/macos/mkspecs/macx-clang -I/Users/kevinliu/Desktop/LoginPage -I/Users/kevinliu/Desktop/LoginPage/Headers -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtWidgets.framework/Headers -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtGui.framework/Headers -I/Users/kevinliu/Qt/6.8.2/macos/lib/QtCore.framework/Headers -I. -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/usr/include/c++/v1 -I/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/14.0.0/include -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.1.sdk/usr/include -I/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include -F/Users/kevinliu/Qt/6.8.2/macos/lib ../../LoginWindow.h -o moc_LoginWindow.cpp
 
 compiler_moc_objc_header_make_all:
 compiler_moc_objc_header_clean:
 compiler_moc_source_make_all:
 compiler_moc_source_clean:
-compiler_uic_make_all: ui_mainwindow.h
+compiler_uic_make_all: ui_LoginWindow.h
 compiler_uic_clean:
-	-$(DEL_FILE) ui_mainwindow.h
-ui_mainwindow.h: ../../mainwindow.ui \
+	-$(DEL_FILE) ui_LoginWindow.h
+ui_LoginWindow.h: ../../LoginWindow.ui \
 		../../../../Qt/6.8.2/macos/libexec/uic
-	/Users/kevinliu/Qt/6.8.2/macos/libexec/uic ../../mainwindow.ui -o ui_mainwindow.h
+	/Users/kevinliu/Qt/6.8.2/macos/libexec/uic ../../LoginWindow.ui -o ui_LoginWindow.h
 
 compiler_rez_source_make_all:
 compiler_rez_source_clean:
@@ -911,23 +920,35 @@ compiler_clean: compiler_moc_header_clean compiler_uic_clean
 
 ####### Compile
 
-main.o: ../../main.cpp ../../mainwindow.h \
+LoginWindow.o: ../../LoginWindow.cpp ../../LoginWindow.h \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMainWindow \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmainwindow.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QStackedWidget \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qstackedwidget.h \
+		ui_LoginWindow.h \
+		../../api.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMessageBox \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmessagebox.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QVBoxLayout \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qboxlayout.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o LoginWindow.o ../../LoginWindow.cpp
+
+api.o: ../../api.cpp ../../api.h \
+		../../httplib.h \
+		../../../json.hpp
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o api.o ../../api.cpp
+
+main.o: ../../main.cpp ../../LoginWindow.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMainWindow \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmainwindow.h \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QStackedWidget \
+		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qstackedwidget.h \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QApplication \
 		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qapplication.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o main.o ../../main.cpp
 
-mainwindow.o: ../../mainwindow.cpp ../../mainwindow.h \
-		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMainWindow \
-		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmainwindow.h \
-		ui_mainwindow.h \
-		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/QMessageBox \
-		../../../../Qt/6.8.2/macos/lib/QtWidgets.framework/Headers/qmessagebox.h
-	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o mainwindow.o ../../mainwindow.cpp
-
-moc_mainwindow.o: moc_mainwindow.cpp 
-	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_mainwindow.o moc_mainwindow.cpp
+moc_LoginWindow.o: moc_LoginWindow.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_LoginWindow.o moc_LoginWindow.cpp
 
 ####### Install
 
