@@ -1,9 +1,9 @@
 # Compiler and flags
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Icpp-httplib -Ilib/json -Isrc
+CXXFLAGS = -std=c++17 -Wall -Icpp-httplib -Ilib/json -Isrc -Icryptopp -Llib -lcryptopp
 
 # Targets
-API_SRC = src/API_Server/api.cpp
+API_SRC = src/API_Server/api.cpp src/File/FileEncryptor.cpp
 API_OUT = api
 
 TEST_SRC = test.cpp

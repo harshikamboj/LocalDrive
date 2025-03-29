@@ -44,7 +44,6 @@ int main() {
         std::cout << "User not found\n";
     }
 
-    
     // Files
 
     //upload a file to server
@@ -55,14 +54,6 @@ int main() {
         std::cout << "Upload failed\n";
     }
     
-
-    //download a file from server
-    if (download_file("example.txt")) {
-        std::cout << "Download successful. File saved in current directory\n";
-    } else {
-        std::cout << "Download failed\n";
-    }
-
 
     // list all files 
     auto files = list_files();
@@ -77,15 +68,21 @@ int main() {
     } else {
         std::cout << "Rename failed\n";
     }
-    
 
+ 
+    //download a file from server
+    if (download_file("new.txt")) {
+        std::cout << "Download successful. File saved in current directory\n";
+    } else {
+        std::cout << "Download failed\n";
+    }
+ 
     // delete a file 
     if (delete_file("new.txt")) {
         std::cout << "File deleted\n";
     } else {
         std::cout << "Delete failed\n";
     }
-
 
     return 0;
 }

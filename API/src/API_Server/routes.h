@@ -5,8 +5,11 @@
 #include "../Database/user_db.h"
 #include <filesystem>
 #include  "../../json/json.hpp"
+#include "../File/FileEncryptor.h"
 
 namespace fs = std::filesystem;
+std::string encryption_password = "encpsswd1234";
+FileEncryptor encryptor(encryption_password);
 
 
 inline void setup_routes(httplib::Server & svr) {
@@ -60,6 +63,14 @@ inline void setup_routes(httplib::Server & svr) {
         ofs << file.content;
         ofs.close();
 
+        if(!encryptor.encrypt("Files/" + file.filename)) {
+          std::cerr << "Encryption failed." << std::endl;
+          res.set_content("false", "plain/text");
+          return;
+        }
+
+        fs::remove(path);
+
         res.set_content("true", "plain/text");
     } else {
         res.set_content("false", "plain/text");
@@ -71,8 +82,19 @@ inline void setup_routes(httplib::Server & svr) {
 svr.Get(R"(/api/download/(.+))", [](const httplib::Request& req, httplib::Response& res) {
     std::string filename = req.matches[1];
     std::string filepath = "Files/" + filename;
+    if (!encryptor.decrypt("Files/" + filename + ".enc")) {
+      std::cerr << "Decryption failed." << std::endl;
+      res.status = 404;
+      res.set_content("File not found", "text/plain");
+      return;
+    }
+
+
 
     std::ifstream ifs(filepath, std::ios::binary);
+
+    fs::remove(filepath);
+
     if (!ifs.is_open()) {
         res.status = 404;
         res.set_content("File not found", "text/plain");
@@ -86,19 +108,21 @@ svr.Get(R"(/api/download/(.+))", [](const httplib::Request& req, httplib::Respon
 });
 
 
-
-
-
 // List all files
 svr.Get("/api/files", [](const httplib::Request&, httplib::Response& res) {
-    json files = json::array();
-    for (const auto& entry : fs::directory_iterator("Files")) {
-        if (entry.is_regular_file()) {
-            files.push_back(entry.path().filename().string());
-        }
-    }
-    res.set_content(files.dump(), "application/json");
+  json files = json::array();
+  for (const auto& entry : fs::directory_iterator("Files")) {
+      if (entry.is_regular_file()) {
+          std::string filename = entry.path().filename().string();
+          if (filename.size() > 4 && filename.substr(filename.size() - 4) == ".enc") {
+              filename = filename.substr(0, filename.size() - 4); // Remove ".enc"
+              files.push_back(filename);
+          }
+      }
+  }
+  res.set_content(files.dump(), "application/json");
 });
+
 
 
 // Rename a file
@@ -106,11 +130,12 @@ svr.Post("/api/rename", [](const httplib::Request& req, httplib::Response& res) 
     auto old_name = req.get_param_value("old");
     auto new_name = req.get_param_value("new");
 
-    std::string old_path = "Files/" + old_name;
-    std::string new_path = "Files/" + new_name;
+    std::string old_path = "Files/" + old_name + ".enc";
+    std::string new_path = "Files/" + new_name + ".enc";
 
     if (fs::exists(old_path)) {
         fs::rename(old_path, new_path);
+        std::cerr << "Rename." << std::endl;
         res.set_content("true", "plain/text");
     } else {
         res.set_content("false", "plain/text");
@@ -120,7 +145,7 @@ svr.Post("/api/rename", [](const httplib::Request& req, httplib::Response& res) 
 // Delete a file
 svr.Post("/api/delete", [](const httplib::Request& req, httplib::Response& res) {
     auto name = req.get_param_value("file");
-    std::string path = "Files/" + name;
+    std::string path = "Files/" + name + ".enc";
 
     if (fs::exists(path)) {
         fs::remove(path);
