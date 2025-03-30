@@ -8,6 +8,18 @@
 #include <set>
 #include <cstdio>
 
+/**
+ * @file FileEncryptor.cpp
+ * @brief Implements the FileEncryptor class and helper functions for file encryption and decryption.
+ */
+
+/**
+ * @brief Constructs a FileEncryptor object and generates a random salt.
+ *
+ * Uses the provided password to derive the AES key.
+ *
+ * @param password The password used for key generation.
+ */
 FileEncryptor::FileEncryptor(const std::string& password) {
     // Generate a random salt for PBKDF2 key derivation
     CryptoPP::AutoSeededRandomPool prng;
@@ -16,6 +28,11 @@ FileEncryptor::FileEncryptor(const std::string& password) {
     generateKey(password);
 }
 
+/**
+ * @brief Generates a 128-bit key from the password and salt using PBKDF2.
+ *
+ * @param password The password used to derive the key.
+ */
 void FileEncryptor::generateKey(const std::string& password) {
     // Derive a 128-bit key from the user passcode and salt using PBKDF2
     CryptoPP::PKCS5_PBKDF2_HMAC<CryptoPP::SHA1> pbkdf2;
@@ -25,6 +42,14 @@ void FileEncryptor::generateKey(const std::string& password) {
     this->aes.SetKey(key, AES_BLOCK_SIZE);
 }
 
+/**
+ * @brief Determines whether the input file is a text file.
+ *
+ * Checks the file extension against a set of known binary extensions and examines the file content.
+ *
+ * @param inputFile The file path to check.
+ * @return true if the file is determined to be a text file, false otherwise.
+ */
 bool FileEncryptor::isTextFile(const std::string &inputFile)
 {
     // Set of file extensions that are typically binary and should not be encrypted
@@ -77,6 +102,14 @@ bool FileEncryptor::isTextFile(const std::string &inputFile)
     return isText;
 }
 
+/**
+ * @brief Encrypts the specified input file using AES encryption in CBC mode.
+ *
+ * The function writes the salt and IV to the output file before writing the encrypted content.
+ *
+ * @param inputFileName The name of the file to encrypt.
+ * @return true if encryption is successful, false otherwise.
+ */
 bool FileEncryptor::encrypt(const std::string& inputFileName) {
      // Generate the output file name (inputFileName + .enc)
     std::string outputFileName = inputFileName + ".enc";
@@ -128,9 +161,16 @@ bool FileEncryptor::encrypt(const std::string& inputFileName) {
 
     std::cout << "File encrypted successfully! Output file: " << outputFileName << std::endl;
     return true;
-
 }
 
+/**
+ * @brief Decrypts the specified encrypted file using AES decryption in CBC mode.
+ *
+ * Reads the salt and IV from the encrypted file and writes the decrypted content to an output file.
+ *
+ * @param inputFileName The name of the file to decrypt.
+ * @return true if decryption is successful, false otherwise.
+ */
 bool FileEncryptor::decrypt(const std::string& inputFileName) {
     // Generate the output file name (remove .enc if it exists)
     std::string outputFileName = inputFileName;
@@ -169,7 +209,6 @@ bool FileEncryptor::decrypt(const std::string& inputFileName) {
     CryptoPP::CBC_Mode<CryptoPP::AES>::Decryption decryption;
     decryption.SetKeyWithIV(key, AES_BLOCK_SIZE, iv, sizeof(iv));
 
-
     std::vector<CryptoPP::byte> buffer(16);  // AES block size is 16 bytes
     while (inputFile.read(reinterpret_cast<char*>(buffer.data()), buffer.size())) {
         decryption.ProcessData(buffer.data(), buffer.data(), buffer.size());
@@ -187,11 +226,22 @@ bool FileEncryptor::decrypt(const std::string& inputFileName) {
     return true;
 }
 
+/**
+ * @brief Destructor for the FileEncryptor class.
+ */
 FileEncryptor::~FileEncryptor() {
-    //no special function
+    // no special function
 }
 
-// these two functions use a different algorithm for encryption and decryption
+/**
+ * @brief Encrypts a file using a simple XOR algorithm.
+ *
+ * Reads the input file byte-by-byte, applies XOR with the given key,
+ * writes the result to a new file with ".enc" extension, and deletes the original file.
+ *
+ * @param filename The name of the file to encrypt.
+ * @param key The XOR key used for encryption.
+ */
 void encryptFile(const std::string& filename, char key) {
     std::ifstream in(filename, std::ios::binary);
     std::ofstream out(filename + ".enc", std::ios::binary);
@@ -206,6 +256,15 @@ void encryptFile(const std::string& filename, char key) {
     std::remove(filename.c_str()); // delete original
 }
 
+/**
+ * @brief Decrypts a file encrypted with a simple XOR algorithm.
+ *
+ * Reads the encrypted file byte-by-byte, applies XOR with the given key,
+ * writes the decrypted content to a file (removing the ".enc" extension), and deletes the encrypted file.
+ *
+ * @param filename The name of the file to decrypt.
+ * @param key The XOR key used for decryption.
+ */
 void decryptFile(const std::string& filename, char key) {
     std::ifstream in(filename, std::ios::binary);
     std::string outFile = filename.substr(0, filename.find_last_of('.'));
@@ -220,6 +279,3 @@ void decryptFile(const std::string& filename, char key) {
     out.close();
     std::remove(filename.c_str()); // delete encrypted file
 }
-
-
-
