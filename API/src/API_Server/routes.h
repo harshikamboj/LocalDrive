@@ -63,13 +63,13 @@ inline void setup_routes(httplib::Server & svr) {
         ofs << file.content;
         ofs.close();
 
-        if(!encryptor.encrypt("Files/" + file.filename)) {
+        /*if(!encryptor.encrypt("Files/" + file.filename)) {
           std::cerr << "Encryption failed." << std::endl;
           res.set_content("false", "plain/text");
           return;
-        }
+        }*/
 
-        fs::remove(path);
+        encryptFile(path, 'K');
 
         res.set_content("true", "plain/text");
     } else {
@@ -82,18 +82,22 @@ inline void setup_routes(httplib::Server & svr) {
 svr.Get(R"(/api/download/(.+))", [](const httplib::Request& req, httplib::Response& res) {
     std::string filename = req.matches[1];
     std::string filepath = "Files/" + filename;
+
+    /*
     if (!encryptor.decrypt("Files/" + filename + ".enc")) {
       std::cerr << "Decryption failed." << std::endl;
       res.status = 404;
       res.set_content("File not found", "text/plain");
       return;
-    }
+    }*/
+
+    decryptFile(filepath + ".enc", 'K');
+
 
 
 
     std::ifstream ifs(filepath, std::ios::binary);
 
-    fs::remove(filepath);
 
     if (!ifs.is_open()) {
         res.status = 404;
@@ -105,6 +109,8 @@ svr.Get(R"(/api/download/(.+))", [](const httplib::Request& req, httplib::Respon
     buffer << ifs.rdbuf();
     res.set_content(buffer.str(), "application/octet-stream");
     res.set_header("Content-Disposition", "attachment; filename=\"" + filename + "\"");
+
+    encryptFile(filepath, 'K');
 });
 
 
