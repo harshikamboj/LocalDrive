@@ -3,121 +3,218 @@
 #include "SearchBar.h"
 #include "Toolbar.h"
 #include "FileHierarchyView.h"
+#include "APIClient.h"
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QDebug>
 #include <QPalette>
+#include <QFileDialog>
+#include <QFile>
+#include <QFileInfo>
+#include <QMessageBox>
+#include <QDateTime>
+#include <QSettings>
 
 /**
  * @author Harshi Kamboj
- * @brief MainWindow constructor that sets up all UI components and connects signals.
+ * @brief Constructs the MainWindow and sets up the full application UI.
  */
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
+    : QMainWindow(parent), m_fileView(nullptr)
 {
-    // Set background to white
     QPalette pal = palette();
     pal.setColor(QPalette::Window, Qt::white);
     setAutoFillBackground(true);
     setPalette(pal);
 
-    // Initialize file list with mock data
-    allFiles = {
-        { "pdf.png",    "ProjectPlan.pdf",   ".pdf",  false, false, QDateTime(QDate(2023,1,10), QTime(0,0)) },
-        { "excel.png",  "Financials.xlsx",   ".xlsx", false, false, QDateTime(QDate(2023,2,15), QTime(12,0)) },
-        { "word.png",   "Resume.docx",       ".docx", false, false, QDateTime(QDate(2022,11,5), QTime(8,30)) },
-        { "ppt.png",    "Slides.pptx",       ".pptx", false, false, QDateTime(QDate(2023,3,1), QTime(9,0)) },
-        { "music.png",  "Song.mp3",          ".mp3",  false, false, QDateTime(QDate(2023,1,25), QTime(15,0)) },
-        { "video.png",  "Vacation.mp4",      ".mp4",  false, false, QDateTime(QDate(2023,2,20), QTime(10,15)) },
-        { "image.png",  "Screenshot.png",    ".png",  false, false, QDateTime(QDate(2023,1,5), QTime(16,45)) },
-        { "image.png",  "Portrait.jpg",      ".jpg",  false, false, QDateTime(QDate(2022,12,30), QTime(11,30)) },
-        { "video.png",  "Clip.avi",          ".avi",  false, false, QDateTime(QDate(2023,2,1), QTime(14,20)) },
-        { "doc.png",    "OldDoc.doc",        ".doc",  false, false, QDateTime(QDate(2021,6,15), QTime(9,30)) },
-        { "excel.png",  "Stats.csv",         ".csv",  false, false, QDateTime(QDate(2023,1,20), QTime(10,0)) },
-        { "image.png",  "Vector.svg",        ".svg",  false, false, QDateTime(QDate(2023,3,5), QTime(13,0)) },
-        { "txt.png",    "Notes.txt",         ".txt",  false, false, QDateTime(QDate(2023,2,28), QTime(7,45)) },
-        { "image.png",  "Logo.bmp",          ".bmp",  false, false, QDateTime(QDate(2022,12,1), QTime(8,0)) },
-        { "pdf.png",    "Manual.rtf",        ".rtf",  false, false, QDateTime(QDate(2023,1,15), QTime(9,0)) },
-        { "video.png",  "Demo.flv",          ".flv",  false, false, QDateTime(QDate(2023,3,10), QTime(10,30)) },
-        { "image.png",  "Animation.gif",     ".gif",  false, false, QDateTime(QDate(2023,2,10), QTime(12,15)) },
-        { "ppt.png",    "OldSlides.ppt",     ".ppt",  false, false, QDateTime(QDate(2023,1,1), QTime(14,0)) },
-        { "doc.png",    "WebDoc.html",       ".html", false, false, QDateTime(QDate(2022,11,20), QTime(16,0)) },
-        { "random.png", "CustomFile.xyz",    ".xyz",  false, false, QDateTime(QDate(2023,2,5), QTime(11,0)) }
-    };
-
-    // Central widget that holds everything
     QWidget *central = new QWidget(this);
     setCentralWidget(central);
     QVBoxLayout *mainLayout = new QVBoxLayout(central);
-    mainLayout->setContentsMargins(0,0,0,0);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
-    // Top bar layout: SearchBar + Toolbar
     QHBoxLayout *topBar = new QHBoxLayout();
-    topBar->setContentsMargins(10,10,10,10);
+    topBar->setContentsMargins(10, 10, 10, 10);
     topBar->setSpacing(10);
 
     SearchBar *searchBar = new SearchBar(this);
-    topBar->addWidget(searchBar, 1); // Stretchy
+    topBar->addWidget(searchBar, 1);
 
     Toolbar *toolbar = new Toolbar(this);
-    topBar->addWidget(toolbar, 0);   // Fixed width
+    topBar->addWidget(toolbar, 0);
 
-    mainLayout->addLayout(topBar, 0); // Add top bar to main layout
+    mainLayout->addLayout(topBar, 0);
 
-    // Main content area: Sidebar + FileHierarchyView
     QHBoxLayout *contentLayout = new QHBoxLayout();
-    contentLayout->setContentsMargins(10,0,10,10);
+    contentLayout->setContentsMargins(10, 0, 10, 10);
     contentLayout->setSpacing(10);
 
     Sidebar *sidebar = new Sidebar(this);
     contentLayout->addWidget(sidebar, 0);
 
-    FileHierarchyView *fileView = new FileHierarchyView(this);
-    fileView->setFileData(&allFiles); // Give it access to file list
-    contentLayout->addWidget(fileView, 1);
+    m_fileView = new FileHierarchyView(this);
+    m_fileView->setFileData(&allFiles);
+    contentLayout->addWidget(m_fileView, 1);
 
-    mainLayout->addLayout(contentLayout, 1); // Add main content to layout
+    mainLayout->addLayout(contentLayout, 1);
 
-    // When a category is clicked in the sidebar, update the file view
-    connect(sidebar, &Sidebar::categorySelected, fileView, &FileHierarchyView::setCategory);
-
-    // When sort button is used, pass sort criteria to file view
-    connect(toolbar, &Toolbar::sortRequested, [fileView](int criteria){
+    connect(sidebar, &Sidebar::categorySelected, m_fileView, &FileHierarchyView::setCategory);
+    connect(toolbar, &Toolbar::sortRequested, [this](int criteria){
         SortCriteria sc = static_cast<SortCriteria>(criteria);
-        fileView->sort(sc);
+        m_fileView->sort(sc);
     });
+    connect(toolbar, &Toolbar::renameRequested, m_fileView, &FileHierarchyView::onRenameRequested);
+    connect(toolbar, &Toolbar::deleteRequested, m_fileView, &FileHierarchyView::onDeleteRequested);
+    connect(toolbar, &Toolbar::selectAllToggled, m_fileView, &FileHierarchyView::onSelectAllToggled);
+    connect(searchBar, &QLineEdit::textChanged, m_fileView, &FileHierarchyView::setSearchTerm);
+    connect(toolbar, &Toolbar::uploadRequested, this, &MainWindow::onUploadRequested);
+    connect(toolbar, &Toolbar::downloadRequested, this, &MainWindow::onDownloadRequested);
+    connect(m_fileView, &FileHierarchyView::selectionInfoChanged,
+            toolbar, &Toolbar::onSelectionInfoChanged);
 
-    // Rename and delete actions from the toolbar
-    connect(toolbar, &Toolbar::renameRequested, fileView, &FileHierarchyView::onRenameRequested);
-    connect(toolbar, &Toolbar::deleteRequested, fileView, &FileHierarchyView::onDeleteRequested);
-    connect(toolbar, &Toolbar::selectAllToggled, fileView, &FileHierarchyView::onSelectAllToggled);
-
-    // Sync selection info back to toolbar to update button states
-    connect(fileView, &FileHierarchyView::selectionInfoChanged, toolbar, &Toolbar::onSelectionInfoChanged);
-
-    // Connect search bar input to file view search filtering
-    connect(searchBar, &QLineEdit::textChanged, fileView, &FileHierarchyView::setSearchTerm);
-
-    // Set app title and default size
     setWindowTitle("Local Drive Client");
     resize(1000, 600);
+
+    loadStoredFiles();
 }
 
 /**
- * @brief Shows the main window.
+ * @brief Shows the main application window.
  */
-void MainWindow::showWindow()
-{
+void MainWindow::showWindow() {
     show();
 }
 
 /**
- * @brief Loads user-specific preferences such as theme or default sort order.
- * Currently a placeholder.
+ * @brief Loads user preferences (placeholder).
  */
-void MainWindow::loadUserPreferences()
-{
+void MainWindow::loadUserPreferences() {
     qDebug() << "Loading user preferences...";
+}
+
+/**
+ * @brief Maps a file extension to its corresponding icon filename.
+ * @param extension The file extension (e.g., ".pdf").
+ * @return A QString representing the icon filename.
+ */
+QString MainWindow::getIconForExtension(const QString &extension) {
+    QString ext = extension.toLower();
+    if(ext == ".pdf")
+        return "pdf.png";
+    else if(ext == ".doc" || ext == ".docx")
+        return "word.png";
+    else if(ext == ".xls" || ext == ".xlsx")
+        return "excel.png";
+    else if(ext == ".ppt" || ext == ".pptx")
+        return "ppt.png";
+    else if(ext == ".mp3" || ext == ".wav" || ext == ".flac" || ext == ".aac" || ext == ".m4a" || ext == ".ogg")
+        return "music.png";
+    else if(ext == ".mp4" || ext == ".avi" || ext == ".mkv" || ext == ".mov" || ext == ".wmv" || ext == ".flv")
+        return "video.png";
+    else if(ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".gif" || ext == ".bmp" ||
+             ext == ".svg" || ext == ".tiff" || ext == ".webp" || ext == ".heif")
+        return "image.png";
+    else if(ext == ".txt" || ext == ".html" || ext == ".rtf" || ext == ".csv")
+        return "doc.png";
+    else
+        return "random.png";
+}
+
+/**
+ * @brief Loads the list of files stored on the API server and updates the UI.
+ *
+ * Also loads persisted favorite file names from QSettings.
+ */
+void MainWindow::loadStoredFiles() {
+    APIClient apiClient;
+    std::vector<QString> storedFiles = apiClient.listFiles();
+
+    // Load the list of favorite file names from QSettings.
+    QSettings settings("YourCompany", "LocalDrive");
+    QStringList favorites = settings.value("favorites").toStringList();
+
+    for (const auto &filename : storedFiles) {
+        if (filename == ".DS_Store")
+            continue;
+
+        FileData fileData;
+        fileData.fileName = filename;
+        int dotIndex = filename.lastIndexOf('.');
+        fileData.extension = (dotIndex != -1) ? filename.mid(dotIndex).toLower() : "";
+        fileData.dateModified = QDateTime::currentDateTime(); // Placeholder
+        fileData.iconName = getIconForExtension(fileData.extension);
+
+        // Mark as favorite if found in settings.
+        fileData.isFavorite = favorites.contains(filename);
+
+        allFiles.append(fileData);
+    }
+    if(m_fileView)
+        m_fileView->updateView();
+}
+
+/**
+ * @brief Handles the Upload button click.
+ *
+ * Opens a file dialog to select a file, uploads it via the API, and adds its metadata to the list.
+ */
+void MainWindow::onUploadRequested() {
+    QString filePath = QFileDialog::getOpenFileName(this, "Select File to Upload");
+    if(filePath.isEmpty())
+        return;
+
+    APIClient apiClient;
+    bool success = apiClient.uploadFile(filePath);
+    if(success) {
+        QMessageBox::information(this, "Upload", "File uploaded successfully!");
+
+        QFileInfo fileInfo(filePath);
+        FileData newFile;
+        newFile.fileName = fileInfo.fileName();
+        newFile.extension = "." + fileInfo.suffix().toLower();
+        newFile.dateModified = QDateTime::currentDateTime();
+        newFile.iconName = getIconForExtension(newFile.extension);
+
+        allFiles.append(newFile);
+        if(m_fileView)
+            m_fileView->updateView();
+    }
+    else {
+        QMessageBox::warning(this, "Upload", "File upload failed.");
+    }
+}
+
+/**
+ * @brief Handles the Download button click.
+ *
+ * Ensures exactly one file is selected, prompts the user for a save location,
+ * and downloads the file via the API.
+ */
+void MainWindow::onDownloadRequested() {
+    // Ensure exactly one file is selected.
+    int countSelected = 0;
+    int selectedIndex = -1;
+    for (int i = 0; i < allFiles.size(); ++i) {
+        if (allFiles[i].isSelected) {
+            countSelected++;
+            selectedIndex = i;
+        }
+    }
+    if (countSelected != 1) {
+        QMessageBox::warning(this, "Download", "Please select exactly one file to download.");
+        return;
+    }
+    QString fileName = allFiles[selectedIndex].fileName;
+    // Ask user where to save the file; default name is the fileName.
+    QString savePath = QFileDialog::getSaveFileName(this, "Save Downloaded File", fileName);
+    if(savePath.isEmpty())
+        return;
+
+    APIClient apiClient;
+    bool success = apiClient.downloadFile(fileName, savePath);
+    if(success)
+        QMessageBox::information(this, "Download", "File downloaded successfully.");
+    else
+        QMessageBox::warning(this, "Download", "Failed to download file.");
 }

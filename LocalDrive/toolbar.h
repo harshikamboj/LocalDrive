@@ -25,6 +25,7 @@ public:
     explicit Toolbar(QWidget *parent = nullptr);
 
 signals:
+signals:
     /**
      * @brief Emitted when the user requests to rename a file.
      */
@@ -51,6 +52,11 @@ signals:
      */
     void uploadRequested();
 
+    /**
+     * @brief Emitted when the download button is clicked
+     */
+    void downloadRequested();
+
 public slots:
     /**
      * @brief Updates the UI and internal state when the file selection changes.
@@ -67,13 +73,14 @@ private slots:
     void onSelectAllClicked();
 
 private:
-    QPushButton *renameBtn;        ///< Button to rename a file
-    QPushButton *deleteBtn;        ///< Button to delete selected files
-    QPushButton *sortBtn;          ///< Button to open sort menu
-    QPushButton *uploadBtn;        ///< Button to upload a new file
-    QPushButton *selectAllBtn;     ///< Button to toggle all file selections
+    QPushButton *renameBtn;     ///< Button to rename a file
+    QPushButton *deleteBtn;     ///< Button to delete selected files
+    QPushButton *sortBtn;       ///< Button to open sort menu
+    QPushButton *uploadBtn;     ///< Button to upload a new file
+    QPushButton *downloadBtn;   ///< Button to download selected file
+    QPushButton *selectAllBtn;  ///< Button to toggle all file selections
 
-    QLabel *selectedCountLabel;   ///< Displays the number of selected files
+    QLabel *selectedCountLabel; ///< Displays the number of selected files
 
     int currentSelectedCount = 0; ///< Currently selected file count
     bool isAllSelected = false;   ///< Whether all files are selected

@@ -2,7 +2,7 @@
 #define FILECARDWIDGET_H
 
 #include <QFrame>
-#include "MainWindow.h" // For access to FileData struct
+#include "MainWindow.h"
 
 class QPushButton;
 
@@ -67,4 +67,4 @@ private:
     void updateButtons();
 };
 
-#endif // FILECARDWIDGET_H
+#endif

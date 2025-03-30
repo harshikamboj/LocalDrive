@@ -2,7 +2,7 @@
 #define FILEHIERARCHYVIEW_H
 
 #include <QWidget>
-#include "MainWindow.h" // for FileData and SortCriteria
+#include "MainWindow.h"
 #include <QSet>
 
 class QStackedWidget;
@@ -27,7 +27,7 @@ public:
 
     /**
      * @brief Sets the global file data pointer.
-     * @param files Pointer to the global file list.
+     * @param files Pointer to the master file list.
      */
     void setFileData(QList<FileData> *files);
 
@@ -76,7 +76,7 @@ public slots:
     void onSelectAllToggled();
 
     /**
-     * @brief Renames the currently selected file.
+     * @brief Triggers a rename dialog for a single selected file.
      */
     void onRenameRequested();
 
@@ -101,9 +101,9 @@ public slots:
 
 private:
     QStackedWidget *stackedWidget;     ///< Holds the file pages by category
-    QList<FileData> *allFiles;         ///< Pointer to the master list of files
-    QString currentCategory;           ///< Current file category
-    QString searchTerm;                ///< Current search input for filtering
+    QList<FileData> *allFiles;           ///< Pointer to the master list of files
+    QString currentCategory;             ///< Current file category
+    QString searchTerm;                  ///< Current search input for filtering
 
     /**
      * @brief Generates a UI page for the given list of files.
@@ -131,4 +131,4 @@ private:
     QList<int> getCurrentPageFileIndices() const;
 };
 
-#endif // FILEHIERARCHYVIEW_H
+#endif

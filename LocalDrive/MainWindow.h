@@ -7,13 +7,14 @@
 #include <QString>
 #include <QWidget>
 
+
 /**
  * @author Harshi Kamboj
  * @enum SortCriteria
  * @brief Defines possible sorting methods for file display.
  */
 enum class SortCriteria {
-    NameAsc,     ///< Sort by name ascending
+    NameAsc,     /// Sort by name ascending
     NameDesc,    ///< Sort by name descending
     DateAsc,     ///< Sort by date modified ascending
     DateDesc,    ///< Sort by date modified descending
@@ -21,10 +22,6 @@ enum class SortCriteria {
     TypeDesc     ///< Sort by file type descending
 };
 
-/**
- * @struct FileData
- * @brief Represents metadata associated with a file in the application.
- */
 struct FileData {
     QString iconName;         ///< Icon used for display (e.g., "pdf.png")
     QString fileName;         ///< File name shown to user
@@ -33,6 +30,8 @@ struct FileData {
     bool isSelected = false;  ///< Whether currently selected
     QDateTime dateModified;   ///< Last modified date
 };
+
+class FileHierarchyView;
 
 /**
  * @class MainWindow
@@ -60,8 +59,16 @@ public:
      */
     void loadUserPreferences();
 
+private slots:
+    void onUploadRequested();
+    void onDownloadRequested();  // New slot for downloading
+
 private:
-    QList<FileData> allFiles; ///< Holds the entire list of files for the session
+    QList<FileData> allFiles;
+    FileHierarchyView *m_fileView;
+
+    QString getIconForExtension(const QString &extension);
+    void loadStoredFiles();
 };
 
 #endif // MAINWINDOW_H

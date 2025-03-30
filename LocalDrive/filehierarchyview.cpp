@@ -1,10 +1,13 @@
 #include "FileHierarchyView.h"
 #include "FileCardWidget.h"
+#include "APIClient.h"
 #include <QStackedWidget>
 #include <QScrollArea>
 #include <QGridLayout>
 #include <QVBoxLayout>
 #include <QInputDialog>
+#include <QMessageBox>
+#include <QSettings>
 #include <QDebug>
 #include <algorithm>
 
@@ -15,7 +18,6 @@
 FileHierarchyView::FileHierarchyView(QWidget *parent)
     : QWidget(parent), allFiles(nullptr), currentCategory("All Files")
 {
-    // Layout setup
     QVBoxLayout *layout = new QVBoxLayout(this);
     stackedWidget = new QStackedWidget(this);
     layout->addWidget(stackedWidget);
@@ -26,6 +28,7 @@ FileHierarchyView::FileHierarchyView(QWidget *parent)
 
 /**
  * @brief Sets the global file list pointer.
+ * @param files Pointer to the master list of files.
  */
 void FileHierarchyView::setFileData(QList<FileData> *files)
 {
@@ -35,6 +38,7 @@ void FileHierarchyView::setFileData(QList<FileData> *files)
 
 /**
  * @brief Updates the current file category and rebuilds the UI.
+ * @param category The selected category.
  */
 void FileHierarchyView::setCategory(const QString &category)
 {
@@ -44,6 +48,7 @@ void FileHierarchyView::setCategory(const QString &category)
 
 /**
  * @brief Updates the search filter term and refreshes the view.
+ * @param term The search keyword.
  */
 void FileHierarchyView::setSearchTerm(const QString &term)
 {
@@ -52,7 +57,9 @@ void FileHierarchyView::setSearchTerm(const QString &term)
 }
 
 /**
- * @brief Filters the master file list based on selected category and search term.
+ * @brief Filters the master file list based on the selected category and search term.
+ * @param category The category to filter by.
+ * @return A QList of FileData matching the filter.
  */
 QList<FileData> FileHierarchyView::filterFilesByCategory(const QString &category) const
 {
@@ -114,7 +121,9 @@ QList<FileData> FileHierarchyView::filterFilesByCategory(const QString &category
 }
 
 /**
- * @brief Creates a scrollable widget for a given file list.
+ * @brief Creates a scrollable widget for the given file list.
+ * @param files The filtered list of files.
+ * @return A pointer to a QWidget representing the file grid.
  */
 QWidget* FileHierarchyView::createCategoryPage(const QList<FileData> &files)
 {
@@ -191,7 +200,8 @@ void FileHierarchyView::rebuild()
 }
 
 /**
- * @brief Sorts the current filtered files and rebuilds the layout.
+ * @brief Sorts the current filtered files based on the specified criteria and rebuilds the layout.
+ * @param criteria The sort criteria to apply.
  */
 void FileHierarchyView::sort(SortCriteria criteria)
 {
@@ -234,7 +244,7 @@ void FileHierarchyView::sort(SortCriteria criteria)
 }
 
 /**
- * @brief Public slot to refresh the view manually.
+ * @brief Public slot to refresh the view.
  */
 void FileHierarchyView::updateView()
 {
@@ -242,7 +252,8 @@ void FileHierarchyView::updateView()
 }
 
 /**
- * @brief Returns global indices for files shown in the current view.
+ * @brief Returns the global indices for files currently shown on the view.
+ * @return A QList of indices corresponding to files in the master list.
  */
 QList<int> FileHierarchyView::getCurrentPageFileIndices() const
 {
@@ -272,7 +283,7 @@ void FileHierarchyView::onSelectAllToggled()
     QList<int> indices = getCurrentPageFileIndices();
     if (indices.isEmpty()) return;
 
-    // Check if all are selected
+    // Check if all are selected.
     bool allSelected = true;
     for (int idx : indices) {
         if (!(*allFiles)[idx].isSelected) {
@@ -281,7 +292,7 @@ void FileHierarchyView::onSelectAllToggled()
         }
     }
 
-    // Toggle all based on current state
+    // Toggle selection state for all.
     for (int idx : indices) {
         (*allFiles)[idx].isSelected = !allSelected;
     }
@@ -291,6 +302,8 @@ void FileHierarchyView::onSelectAllToggled()
 
 /**
  * @brief Triggers a rename dialog for a single selected file.
+ *
+ * Allows renaming only the file's base name (excluding its extension) and updates the API.
  */
 void FileHierarchyView::onRenameRequested()
 {
@@ -308,24 +321,36 @@ void FileHierarchyView::onRenameRequested()
 
     if (countSelected == 1 && singleIndex >= 0) {
         bool ok;
-        QString newName = QInputDialog::getText(
+        QString currentName = (*allFiles)[singleIndex].fileName;
+        int dotIndex = currentName.lastIndexOf('.');
+        QString baseName = (dotIndex != -1) ? currentName.left(dotIndex) : currentName;
+        QString extension = (dotIndex != -1) ? currentName.mid(dotIndex) : "";
+
+        QString newBaseName = QInputDialog::getText(
             this,
             "Rename File",
-            "Enter new file name:",
+            "Enter new file name (without extension):",
             QLineEdit::Normal,
-            (*allFiles)[singleIndex].fileName,
+            baseName,
             &ok
             );
 
-        if (ok && !newName.isEmpty()) {
-            (*allFiles)[singleIndex].fileName = newName;
-            rebuild();
+        if (ok && !newBaseName.isEmpty()) {
+            QString newFullName = newBaseName + extension;
+            APIClient apiClient;  // Create API client instance.
+            bool apiSuccess = apiClient.renameFile(currentName, newFullName);
+            if (apiSuccess) {
+                (*allFiles)[singleIndex].fileName = newFullName;
+                rebuild();
+            } else {
+                QMessageBox::warning(this, "Rename File", "Failed to rename file on the server.");
+            }
         }
     }
 }
 
 /**
- * @brief Deletes all currently selected files from the list.
+ * @brief Deletes all currently selected files from the list and updates the API.
  */
 void FileHierarchyView::onDeleteRequested()
 {
@@ -333,18 +358,24 @@ void FileHierarchyView::onDeleteRequested()
     QList<int> indices = getCurrentPageFileIndices();
     if (indices.isEmpty()) return;
 
-    QList<int> selectedToRemove;
+    QList<int> indicesToRemove;
+    APIClient apiClient;  // Create an API client instance.
     for (int idx : indices) {
         if ((*allFiles)[idx].isSelected) {
-            selectedToRemove.append(idx);
+            bool apiSuccess = apiClient.deleteFile((*allFiles)[idx].fileName);
+            if (apiSuccess) {
+                indicesToRemove.append(idx);
+            } else {
+                QMessageBox::warning(this, "Delete File", "Failed to delete file on the server: " + (*allFiles)[idx].fileName);
+            }
         }
     }
 
-    if (selectedToRemove.isEmpty()) return;
+    if (indicesToRemove.isEmpty()) return;
 
-    // Remove from highest index to avoid shifting
-    std::sort(selectedToRemove.begin(), selectedToRemove.end(), std::greater<int>());
-    for (int idx : selectedToRemove) {
+    // Remove from highest index to avoid shifting.
+    std::sort(indicesToRemove.begin(), indicesToRemove.end(), std::greater<int>());
+    for (int idx : indicesToRemove) {
         allFiles->removeAt(idx);
     }
 
@@ -352,18 +383,39 @@ void FileHierarchyView::onDeleteRequested()
 }
 
 /**
- * @brief Sets favorite state in the global file list.
+ * @brief Sets the favorite state for a file and updates persistent storage.
+ *
+ * Uses QSettings to store favorite file names so that the state persists across sessions.
+ * @param fileIndex The index of the file.
+ * @param isFav The new favorite state.
  */
 void FileHierarchyView::fileFavoriteToggled(int fileIndex, bool isFav)
 {
     if (!allFiles) return;
     if (fileIndex >= 0 && fileIndex < allFiles->size()) {
         (*allFiles)[fileIndex].isFavorite = isFav;
+
+        // Update QSettings to persist favorite state.
+        QSettings settings("YourCompany", "LocalDrive");
+        QStringList favorites = settings.value("favorites").toStringList();
+        QString fileName = (*allFiles)[fileIndex].fileName;
+
+        if (isFav) {
+            if (!favorites.contains(fileName))
+                favorites.append(fileName);
+        } else {
+            favorites.removeAll(fileName);
+        }
+        settings.setValue("favorites", favorites);
     }
 }
 
 /**
- * @brief Updates selected state in the global file list and triggers a UI refresh.
+ * @brief Updates the selected state for a file and refreshes selection info.
+ *
+ * Rather than rebuilding the entire view, this updates only the selection info.
+ * @param fileIndex The index of the file.
+ * @param isSelected The new selection state.
  */
 void FileHierarchyView::fileSelectedToggled(int fileIndex, bool isSelected)
 {
@@ -371,11 +423,14 @@ void FileHierarchyView::fileSelectedToggled(int fileIndex, bool isSelected)
     if (fileIndex >= 0 && fileIndex < allFiles->size()) {
         (*allFiles)[fileIndex].isSelected = isSelected;
     }
-    rebuild();
+    updateSelectionInfo();
 }
 
 /**
- * @brief Updates the toolbar with the number of selected files.
+ * @brief Updates the toolbar with the current number of selected files.
+ *
+ * Emits the selectionInfoChanged signal with the count of selected files and
+ * whether all or none are selected.
  */
 void FileHierarchyView::updateSelectionInfo()
 {
