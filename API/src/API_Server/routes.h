@@ -141,7 +141,6 @@ svr.Post("/api/rename", [](const httplib::Request& req, httplib::Response& res) 
 
     if (fs::exists(old_path)) {
         fs::rename(old_path, new_path);
-        std::cerr << "Rename." << std::endl;
         res.set_content("true", "plain/text");
     } else {
         res.set_content("false", "plain/text");
