@@ -14,6 +14,7 @@ INCLUDEPATH += $$PWD/json
 
 SOURCES += \
     apiclient.cpp \
+    apiLogin.cpp \
     filecardwidget.cpp \
     filehierarchyview.cpp \
     loginwindow.cpp \
@@ -26,6 +27,7 @@ SOURCES += \
 HEADERS += \
     MainWindow.h \
     apiclient.h \
+    apiLogin.h \
     filecardwidget.h \
     filehierarchyview.h \
     loginwindow.h \
